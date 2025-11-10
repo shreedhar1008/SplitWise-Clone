@@ -38,10 +38,20 @@ export default function CreateGroup() {
 
       // Invite members
       for (const email of invitedMembers) {
-        await organization.inviteMember({
-          emailAddress: email,
-          role: 'org:member',
-        });
+        try {
+          await organization.inviteMember({
+            emailAddress: email,
+            role: 'org:member',
+          });
+        } catch (error: any) {
+          // If the error is because user is already a member, continue
+          if (error.message?.includes('already a member')) {
+            console.log(`${email} is already a member`);
+            continue;
+          }
+          // For other errors, throw them
+          throw error;
+        }
       }
 
       toast({
